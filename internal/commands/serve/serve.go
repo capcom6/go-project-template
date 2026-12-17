@@ -71,7 +71,7 @@ func run(ctx context.Context, version healthfx.Version) error {
 		// BUSINESS MODULES
 		fx.Supply(version),
 		bot.Module(),
-		example.Module(true),
+		example.Module(example.WithRun()),
 
 		fx.Invoke(func(lc fx.Lifecycle, logger *zap.Logger) {
 			lc.Append(fx.Hook{

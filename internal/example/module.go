@@ -8,6 +8,22 @@ import (
 	"go.uber.org/fx"
 )
 
+type moduleConfig struct {
+	withRun bool
+}
+
+// Option configures Module.
+type Option func(*moduleConfig)
+
+// WithRun registers the Service as a runnable, so its Run loop starts with
+// the app. One-shot commands omit it to avoid starting the long-running
+// Run loop.
+func WithRun() Option {
+	return func(cfg *moduleConfig) {
+		cfg.withRun = true
+	}
+}
+
 // Module creates and returns an FX module for the example package.
 //
 // This function defines how the example module should be wired into an application
@@ -28,7 +44,7 @@ import (
 // Usage:
 //
 //	app := fx.New(
-//	    example.Module(true),
+//	    example.Module(example.WithRun()),
 //	    // other modules...
 //	)
 //
@@ -36,8 +52,13 @@ import (
 //	fx.Invoke(func(service *example.Service) {
 //	    // Use the service
 //	})
-func Module(withRun bool) fx.Option {
-	opts := []fx.Option{
+func Module(opts ...Option) fx.Option {
+	cfg := new(moduleConfig)
+	for _, opt := range opts {
+		opt(cfg)
+	}
+
+	options := []fx.Option{
 		// Add a named logger for this module
 		logger.WithNamedLogger("example"),
 
@@ -65,11 +86,11 @@ func Module(withRun bool) fx.Option {
 	}
 
 	// Register the service as a runnable only when background work is needed.
-	// One-shot commands (e.g. example) should set withRun to false to avoid
-	// starting the long-running Run loop.
-	if withRun {
-		opts = append(opts, fx.Invoke(fxutil.RegisterRunnable[*Service]()))
+	// One-shot commands (e.g. example) omit WithRun to avoid starting the
+	// long-running Run loop.
+	if cfg.withRun {
+		options = append(options, fx.Invoke(fxutil.RegisterRunnable[*Service]()))
 	}
 
-	return fx.Module("example", opts...)
+	return fx.Module("example", options...)
 }

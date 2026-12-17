@@ -40,7 +40,7 @@ Search-and-replace table:
 ## Remove (or Adapt) the Example Module
 
 Delete the `internal/example/` directory, then remove its wiring:
-1. `internal/commands/serve/serve.go` — remove `example.Module(true)`
+1. `internal/commands/serve/serve.go` — remove `example.Module(example.WithRun())`
 2. `internal/commands/example/example.go` — delete entire file
 3. `internal/commands/commands.go` — remove `example.Command(version)` from the list
 4. `internal/config/module.go` — remove `example.Config` mapping
@@ -74,17 +74,36 @@ import (
     "go.uber.org/fx"
 )
 
-func Module(withRun bool) fx.Option {
-    opts := []fx.Option{
+type moduleConfig struct {
+    withRun bool
+}
+
+// Option configures Module.
+type Option func(*moduleConfig)
+
+// WithRun registers the Service as a runnable so its Run loop starts with the app.
+func WithRun() Option {
+    return func(cfg *moduleConfig) {
+        cfg.withRun = true
+    }
+}
+
+func Module(opts ...Option) fx.Option {
+    cfg := new(moduleConfig)
+    for _, opt := range opts {
+        opt(cfg)
+    }
+
+    options := []fx.Option{
         logger.WithNamedLogger("<name>"),
         fx.Provide(NewMetrics, fx.Private),
         fx.Provide(NewRepository, fx.Private),
         fx.Provide(New),
     }
-    if withRun {
-        opts = append(opts, fx.Invoke(fxutil.RegisterRunnable[*Service]()))
+    if cfg.withRun {
+        options = append(options, fx.Invoke(fxutil.RegisterRunnable[*Service]()))
     }
-    return fx.Module("<name>", opts...)
+    return fx.Module("<name>", options...)
 }
 ```
 
@@ -136,7 +155,7 @@ fx.Provide(
 
 After creating files, do all three:
 
-1. Add `<name>.Module(true)` to `internal/commands/serve/serve.go`
+1. Add `<name>.Module(<name>.WithRun())` to `internal/commands/serve/serve.go`
 2. Map `Config` → `<name>.Config` in `internal/config/module.go`
 3. Add handler provide (with `ResultTags`) to `server.Module()` or `bot.Module()`
 
