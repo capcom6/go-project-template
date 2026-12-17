@@ -50,7 +50,7 @@ func run(ctx context.Context) error {
 		// openrouterfx.Module(),
 		// redisfx.Module(),
 		// sqlxfx.Module(),
-		// telegofx.Module(true),
+		// telegofx.Module(telegofx.WithRouter()),
 		// validatorfx.Module(),
 		// watermillfx.Module(),
 		//
@@ -59,7 +59,7 @@ func run(ctx context.Context) error {
 		cache.Module(),
 		//
 		// BUSINESS MODULES
-		example.Module(false),
+		example.Module(),
 		fx.Populate(&svc),
 	)
 

@@ -23,10 +23,10 @@
 - **Metrics**: Prometheus via fiberfx (auto), per-module counters via promauto
 
 ## Module Conventions
-- Each package exposes a Module(...) fx.Option (withRun bool for modules with background work)
+- Each package exposes a Module(opts ...Option) fx.Option (WithRun() for modules with background work)
 - Handlers registered via group tags: Provide(..., fx.ResultTags(`group:"handlers"`))
 - Internal-only deps use fx.Private
-- Services with Run(ctx) use `fxutil.RegisterRunnable[*T]()` — conditionally via `withRun` bool
+- Services with Run(ctx) use `fxutil.RegisterRunnable[*T]()` — conditionally via the `WithRun()` option
 - Per-module named logger: logger.WithNamedLogger("name")
 - Config module maps raw Config struct to sub-configs for fiberfx, httpfx, telegofx, telegram, sqlfx, openapi, example
 

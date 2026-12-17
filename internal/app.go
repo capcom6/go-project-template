@@ -2,6 +2,7 @@ package internal
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -26,6 +27,8 @@ func Run(version healthfx.Version) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 
 	if err := app.Run(ctx, os.Args); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+
 		exitCode := 1
 		if exitErr, ok := lo.ErrorsAs[cli.ExitCoder](err); ok {
 			exitCode = exitErr.ExitCode()
