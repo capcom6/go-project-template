@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/capcom6/go-project-template/internal/cache"
+	"github.com/capcom6/go-project-template/internal/commands/runner"
 	"github.com/capcom6/go-project-template/internal/config"
 	"github.com/capcom6/go-project-template/internal/example"
 	"github.com/go-core-fx/cachefx"
@@ -20,26 +21,24 @@ import (
 // It wires only the modules needed for this command (logger, config, example),
 // prints the configured example value, and exits. This pattern is useful for
 // CLI tools, migrations, data sync, admin tasks, etc.
-func Command(_ healthfx.Version) *cli.Command {
+func Command(version healthfx.Version) *cli.Command {
 	return &cli.Command{
 		Name:  "example",
 		Usage: "Run an example one-shot task demonstrating Fx DI",
 		Action: func(ctx context.Context, _ *cli.Command) error {
-			return run(ctx)
+			return run(ctx, version)
 		},
 	}
 }
 
-func run(ctx context.Context) error {
-	var svc *example.Service
-
-	app := fx.New(
+func options(version healthfx.Version) []fx.Option {
+	return []fx.Option{
 		// CORE MODULES
 		logger.Module(),
 		logger.WithFxDefaultLogger(),
 		// badgerfx.Module(),
 		// bunfx.Module(),
-		cachefx.Module(cachefx.WithSweeper()),
+		cachefx.Module(),
 		// fiberfx.Module(),
 		// gocqlfx.Module(),
 		// gocqlxfx.Module(),
@@ -59,26 +58,30 @@ func run(ctx context.Context) error {
 		cache.Module(),
 		//
 		// BUSINESS MODULES
+		fx.Supply(version),
 		example.Module(),
-		fx.Populate(&svc),
+	}
+}
+
+func run(ctx context.Context, version healthfx.Version) error {
+	var svc *example.Service
+
+	err := runner.Run(
+		ctx,
+		append(
+			options(version),
+			fx.Populate(&svc),
+		),
+		func(_ context.Context, _ *fx.App) error {
+			fmt.Fprintf(os.Stdout, "example value: %s\n", svc.Example(ctx))
+
+			return nil
+		},
 	)
 
-	startCtx, cancelStart := context.WithTimeout(ctx, app.StartTimeout())
-	defer cancelStart()
-
-	if err := app.Start(startCtx); err != nil {
-		return fmt.Errorf("start: %w", err)
+	if err != nil {
+		return fmt.Errorf("run: %w", err)
 	}
-
-	defer func() {
-		stopCtx, cancelStop := context.WithTimeout(context.Background(), app.StopTimeout())
-		defer cancelStop()
-		if err := app.Stop(stopCtx); err != nil {
-			fmt.Fprintf(os.Stderr, "failed to stop app: %v\n", err)
-		}
-	}()
-
-	fmt.Fprintf(os.Stdout, "example value: %s\n", svc.Example(ctx))
 
 	return nil
 }

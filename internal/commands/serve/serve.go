@@ -6,6 +6,7 @@ import (
 
 	"github.com/capcom6/go-project-template/internal/bot"
 	"github.com/capcom6/go-project-template/internal/cache"
+	"github.com/capcom6/go-project-template/internal/commands/runner"
 	"github.com/capcom6/go-project-template/internal/config"
 	"github.com/capcom6/go-project-template/internal/db"
 	"github.com/capcom6/go-project-template/internal/example"
@@ -37,8 +38,8 @@ func Command(version healthfx.Version) *cli.Command {
 	}
 }
 
-func run(ctx context.Context, version healthfx.Version) error {
-	app := fx.New(
+func options(version healthfx.Version) []fx.Option {
+	return []fx.Option{
 		// CORE MODULES
 		logger.Module(),
 		logger.WithFxDefaultLogger(),
@@ -72,38 +73,40 @@ func run(ctx context.Context, version healthfx.Version) error {
 		fx.Supply(version),
 		bot.Module(),
 		example.Module(example.WithRun()),
+	}
+}
 
-		fx.Invoke(func(lc fx.Lifecycle, logger *zap.Logger) {
-			lc.Append(fx.Hook{
-				OnStart: func(_ context.Context) error {
-					logger.Info("app started")
-					return nil
-				},
-				OnStop: func(_ context.Context) error {
-					logger.Info("app stopped")
-					return nil
-				},
-			})
-		}),
+func run(ctx context.Context, version healthfx.Version) error {
+	err := runner.Run(
+		ctx,
+		append(
+			options(version),
+
+			fx.Invoke(func(lc fx.Lifecycle, logger *zap.Logger) {
+				lc.Append(fx.Hook{
+					OnStart: func(_ context.Context) error {
+						logger.Info("app started")
+						return nil
+					},
+					OnStop: func(_ context.Context) error {
+						logger.Info("app stopped")
+						return nil
+					},
+				})
+			}),
+		),
+		func(ctx context.Context, app *fx.App) error {
+			select {
+			case <-ctx.Done():
+			case <-app.Done():
+			}
+
+			return nil
+		},
 	)
 
-	startCtx, cancelStart := context.WithTimeout(ctx, app.StartTimeout())
-	defer cancelStart()
-
-	if err := app.Start(startCtx); err != nil {
-		return fmt.Errorf("start: %w", err)
-	}
-
-	select {
-	case <-ctx.Done():
-	case <-app.Done():
-	}
-
-	stopCtx, cancelStop := context.WithTimeout(context.Background(), app.StopTimeout())
-	defer cancelStop()
-
-	if err := app.Stop(stopCtx); err != nil {
-		return fmt.Errorf("failed to stop app: %w", err)
+	if err != nil {
+		return fmt.Errorf("run: %w", err)
 	}
 
 	return nil
