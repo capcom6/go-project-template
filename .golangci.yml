@@ -297,6 +297,7 @@ linters:
         - ^gopkg.in/telebot.v4.ReplyMarkup$
         - ^gopkg.in/telebot.v4.Settings$
         - ^gopkg.in/yaml.v3.Node$
+        - ^gorm.io/gorm.Config$
         - ^gorm.io/gorm/clause.+$
       # Allows empty structures in return statements.
       # Default: false
@@ -480,6 +481,7 @@ linters:
         - .Next(
         - .Send(
         - .SendStatus(
+        - .SendString(
 
   exclusions:
     generated: lax
