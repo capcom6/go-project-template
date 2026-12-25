@@ -245,6 +245,8 @@ linters:
         # std libs
         - ^crypto/tls.Config$
         - ^crypto/x509.Certificate$
+        - ^crypto/x509.CertificateRequest$
+        - ^crypto/x509/pkix.Name$
         - ^net.ListenConfig$
         - ^net/http.Client$
         - ^net/http.Cookie$
@@ -290,6 +292,7 @@ linters:
         - ^github.com/urfave/cli.v3.ArgumentBase$
         - ^github.com/urfave/cli.v3.Command$
         - ^github.com/urfave/cli.v3.FlagBase$
+        - ^github.com/urfave/cli/v2.+$
         - ^github.com/valyala/fasthttp.Client$
         - ^golang.org/x/tools/go/analysis.Analyzer$
         - ^google.golang.org/protobuf/.+Options$
