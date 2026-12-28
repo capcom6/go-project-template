@@ -63,6 +63,13 @@ type exampleConfig struct {
 	Example string `koanf:"example"`
 }
 
+type mcpConfig struct {
+	Name        string `koanf:"name"`
+	Title       string `koanf:"title"`
+	Description string `koanf:"description"`
+	WebsiteURL  string `koanf:"website_url"`
+}
+
 type Config struct {
 	HTTP       http             `koanf:"http"`
 	HTTPClient httpClientConfig `koanf:"http_client"`
@@ -71,6 +78,7 @@ type Config struct {
 	Cache      cacheConfig      `koanf:"cache"`
 
 	Example exampleConfig `koanf:"example"`
+	MCP     mcpConfig     `koanf:"mcp"`
 }
 
 func Default() Config {
@@ -120,6 +128,13 @@ func Default() Config {
 
 		Example: exampleConfig{
 			Example: "example",
+		},
+
+		MCP: mcpConfig{
+			Name:        "go-project-template-mcp",
+			Title:       "Go Project Template MCP",
+			Description: "Template MCP server - demo tools over the example service",
+			WebsiteURL:  "https://github.com/capcom6/go-project-template",
 		},
 	}
 }
