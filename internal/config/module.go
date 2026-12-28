@@ -2,6 +2,7 @@ package config
 
 import (
 	"github.com/capcom6/go-project-template/internal/example"
+	"github.com/capcom6/go-project-template/internal/mcpserver"
 	"github.com/capcom6/go-project-template/internal/telegram"
 	"github.com/go-core-fx/cachefx"
 	"github.com/go-core-fx/fiberfx"
@@ -77,6 +78,14 @@ func Module() fx.Option {
 		fx.Provide(func(cfg Config) example.Config {
 			return example.Config{
 				Example: cfg.Example.Example,
+			}
+		}),
+		fx.Provide(func(cfg Config) mcpserver.Config {
+			return mcpserver.Config{
+				Name:        cfg.MCP.Name,
+				Title:       cfg.MCP.Title,
+				Description: cfg.MCP.Description,
+				WebsiteURL:  cfg.MCP.WebsiteURL,
 			}
 		}),
 	)

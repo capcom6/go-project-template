@@ -10,6 +10,7 @@ import (
 	"github.com/capcom6/go-project-template/internal/config"
 	"github.com/capcom6/go-project-template/internal/db"
 	"github.com/capcom6/go-project-template/internal/example"
+	"github.com/capcom6/go-project-template/internal/mcpserver"
 	"github.com/capcom6/go-project-template/internal/server"
 	"github.com/capcom6/go-project-template/internal/telegram"
 	"github.com/go-core-fx/bunfx"
@@ -67,6 +68,7 @@ func options(version healthfx.Version) []fx.Option {
 		cache.Module(),
 		telegram.Module(),
 		db.Module(),
+		mcpserver.Module(),
 		server.Module(),
 		//
 		// BUSINESS MODULES
