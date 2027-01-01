@@ -36,6 +36,10 @@ jobs:
         with:
           go-version: stable
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         env:
