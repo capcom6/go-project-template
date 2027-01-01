@@ -4,6 +4,7 @@ import (
 	"github.com/capcom6/go-project-template/internal/server/docs"
 	"github.com/capcom6/go-project-template/internal/server/handlers/example"
 	"github.com/capcom6/go-project-template/internal/server/handlers/mcp"
+	"github.com/capcom6/go-project-template/internal/server/handlers/spa"
 	"github.com/capcom6/go-project-template/internal/server/handlers/webhook"
 	"github.com/go-core-fx/fiberfx"
 	"github.com/go-core-fx/fiberfx/handler"
@@ -34,6 +35,7 @@ func Module() fx.Option {
 		fx.Provide(
 			health.NewHandler,
 			openapi.NewHandler,
+			spa.NewHandler,
 			fx.Private,
 		),
 
@@ -46,7 +48,7 @@ func Module() fx.Option {
 
 		fx.Invoke(
 			fx.Annotate(
-				func(handlers []handler.Handler, healthHandler *health.Handler, openapiHandler *openapi.Handler, app *fiber.App) {
+				func(handlers []handler.Handler, healthHandler *health.Handler, openapiHandler *openapi.Handler, spaHandler *spa.Handler, app *fiber.App) {
 					// Health endpoint
 					healthHandler.Register(app)
 
@@ -59,6 +61,9 @@ func Module() fx.Option {
 					for _, h := range handlers {
 						h.Register(v1)
 					}
+
+					// Embedded SPA fallback for non-API routes.
+					spaHandler.Register(app)
 				},
 				fx.ParamTags(`group:"handlers"`),
 			),

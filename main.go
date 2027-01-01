@@ -25,6 +25,7 @@ import (
 )
 
 //go:generate swag init --parseDependency --outputTypes go -g ./main.go -o ./internal/server/docs
+//go:generate sh -c "cd web && npm ci && npm run build"
 
 //nolint:gochecknoglobals // build metadata
 var (
